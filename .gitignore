@@ -1,6 +1,5 @@
-venv/
+data/secret_key.txt
+data/muleshield.db
+.env
 __pycache__/
 *.pyc
-.env
-*.log
-.pytest_cache/
