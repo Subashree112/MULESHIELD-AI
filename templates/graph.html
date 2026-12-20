@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Graph Overview - MULESHIELD AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/graph.css') }}">
+
+<section class="hero">
+  <h1>Graph Overview</h1>
+  <p class="tagline">Accounts are nodes. Each transaction is an arrow from the sender to the receiver.</p>
+</section>
+
+<section class="panel">
+  <h2>Filters</h2>
+  <form id="filter-form" class="filter-form" autocomplete="off">
+    <label>Bank
+      <select name="bank_id" id="f-bank"><option value="">All banks</option></select>
+    </label>
+    <label>Account ID
+      <input name="account_id" id="f-account" maxlength="20" placeholder="e.g. ACC00001">
+    </label>
+    <label>Steps from account
+      <select name="hops" id="f-hops">
+        <option value="1" selected>1 (direct only)</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+      </select>
+    </label>
+    <label>Status
+      <select name="statuses" id="f-status">
+        <option value="">All statuses</option>
+        <option value="completed">Completed only</option>
+        <option value="pending">Pending</option>
+        <option value="failed">Failed</option>
+        <option value="reversed">Reversed</option>
+      </select>
+    </label>
+    <label>Show accounts at or above risk
+      <select name="min_risk" id="f-risk">
+        <option value="">All accounts</option>
+        <option value="low">Low or above (flagged)</option>
+        <option value="medium">Medium or above</option>
+        <option value="high">High or above</option>
+        <option value="critical">Critical only</option>
+      </select>
+    </label>
+    <label>Min amount (INR)
+      <input name="min_amount" id="f-min" type="number" min="0" step="0.01">
+    </label>
+    <label>Max amount (INR)
+      <input name="max_amount" id="f-max" type="number" min="0" step="0.01">
+    </label>
+    <label>From date
+      <input name="start_date" id="f-start" type="date">
+    </label>
+    <label>To date
+      <input name="end_date" id="f-end" type="date">
+    </label>
+    <label>Max accounts drawn
+      <input name="max_nodes" id="f-max-nodes" type="number" min="10" max="500" value="200">
+    </label>
+    <div class="filter-actions">
+      <button class="btn" type="submit" id="apply-btn">Apply filters</button>
+      <button class="btn btn-small" type="button" id="reset-btn">Reset</button>
+    </div>
+  </form>
+  <p class="muted" id="filter-msg"></p>
+</section>
+
+<section class="stat-grid">
+  <div class="stat"><span class="stat-label">Accounts (nodes)</span><span class="stat-value" id="s-accounts">-</span></div>
+  <div class="stat"><span class="stat-label">Transactions (edges)</span><span class="stat-value" id="s-transactions">-</span></div>
+  <div class="stat"><span class="stat-label">Total volume</span><span class="stat-value small" id="s-volume">-</span></div>
+  <div class="stat"><span class="stat-label">Density</span><span class="stat-value" id="s-density">-</span></div>
+  <div class="stat"><span class="stat-label">Average degree</span><span class="stat-value" id="s-degree">-</span></div>
+  <div class="stat"><span class="stat-label">Connected groups</span><span class="stat-value" id="s-components">-</span></div>
+  <div class="stat"><span class="stat-label">Largest group</span><span class="stat-value" id="s-largest">-</span></div>
+  <div class="stat"><span class="stat-label">Cross-bank share</span><span class="stat-value" id="s-cross">-</span></div>
+</section>
+
+<section class="graph-layout">
+  <div class="panel graph-panel">
+    <div class="table-header">
+      <h2>Network map</h2>
+      <div class="legend">
+        <span><i class="dot" style="background:#75A77C"></i>Individual</span>
+        <span><i class="dot" style="background:#A6C9A5"></i>Business</span>
+        <span><i class="dot" style="background:#E2E8E2"></i>Merchant</span>
+      </div>
+    </div>
+    <div class="legend risk-legend" aria-label="Risk level key">
+      <span>Outline: thin = not scored, thicker = higher risk</span>
+      <span>Shape: circle = low or medium, square = high, diamond = critical</span>
+    </div>
+    <p class="muted small-print">Colours show account type only, not risk. Hover over an account or arrow for details. Click an account to inspect it.</p>
+    <p class="muted" id="graph-notice"></p>
+    <div id="graph-plot" class="graph-plot"><p class="muted">Loading graph...</p></div>
+  </div>
+
+  <div class="side-column">
+    <div class="panel">
+      <h2>Selected account</h2>
+      <dl class="detail-list" id="detail-list">
+        <dt>Click an account on the map</dt><dd>-</dd>
+      </dl>
+      <button class="btn btn-small" id="trace-selected" type="button" disabled>Trace money out of this account</button>
+      <p><a id="open-investigation" href="/investigation" hidden>Open investigation for this account &rarr;</a></p>
+    </div>
+
+    <div class="panel">
+      <h2>Follow the money</h2>
+      <form id="trace-form" class="stack-form" autocomplete="off">
+        <label>Account ID <input id="t-account" maxlength="20" placeholder="ACC00001"></label>
+        <label>Direction
+          <select id="t-direction">
+            <option value="out">Where did the money go?</option>
+            <option value="in">Where did the money come from?</option>
+          </select>
+        </label>
+        <label>Steps (1 to 4)
+          <input id="t-hops" type="number" min="1" max="4" value="3">
+        </label>
+        <button class="btn btn-small" type="submit">Trace</button>
+      </form>
+      <div id="trace-result" class="result-box"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Routes between two accounts</h2>
+      <form id="path-form" class="stack-form" autocomplete="off">
+        <label>From account <input id="p-source" maxlength="20" placeholder="ACC00001"></label>
+        <label>To account <input id="p-target" maxlength="20" placeholder="ACC00002"></label>
+        <label>Max steps (1 to 4)
+          <input id="p-hops" type="number" min="1" max="4" value="4">
+        </label>
+        <button class="btn btn-small" type="submit">Find routes</button>
+      </form>
+      <div id="path-result" class="result-box"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel-grid">
+  <div class="panel">
+    <h2>Network statistics</h2>
+    <div class="table-wrap"><table id="stats-table"></table></div>
+    <p class="muted small-print">Density is the share of possible account pairs that are connected. Average degree is the average number of transactions per account.</p>
+  </div>
+  <div class="panel">
+    <h2>Bank-to-bank flows</h2>
+    <div class="table-wrap"><table id="bankflow-table"></table></div>
+  </div>
+  <div class="panel">
+    <h2>Most active accounts</h2>
+    <div class="table-wrap"><table id="top-table"></table></div>
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/vendor/plotly.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/graph.js') }}"></script>
+{% endblock %}

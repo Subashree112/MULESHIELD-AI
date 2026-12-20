@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluation - MULESHIELD AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/evaluation.css') }}">
+<script src="{{ url_for('static', filename='js/vendor/plotly.min.js') }}"></script>
+
+<section class="hero">
+  <h1>Detection Accuracy Evaluation</h1>
+  <p class="tagline">This page compares the detector's output with the planted ground truth. It is for measuring the detector, not for running it.</p>
+</section>
+
+<section class="two-col">
+  <div class="panel truth-card">
+    <h2>Ground truth (labels)</h2>
+    <p>What the generator planted: the suspicious and normal accounts from the <code>evaluation_labels</code> table. The labels are used only to score results on this page. They are never used to detect, tune or change anything.</p>
+  </div>
+  <div class="panel output-card">
+    <h2>Detection output</h2>
+    <p>What the detector reported: flagged accounts, findings and networks. It was produced without any labels, from transactions alone.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-header">
+    <h2>Downloads</h2>
+  </div>
+  <div class="download-row">
+    <a class="btn" href="/api/evaluation/report.json">Full report (JSON)</a>
+    <a class="btn" href="/api/evaluation/report.csv">Metrics (CSV)</a>
+    <a class="btn" href="/api/evaluation/errors.csv">Errors with explanations (CSV)</a>
+    <a class="btn" href="/api/evaluation/thresholds.csv">Threshold comparison (CSV)</a>
+  </div>
+  <div class="filter-actions"><button class="btn btn-small" type="button" id="save-eval-btn" title="Store the current scores as a new evaluation run">Save evaluation run</button></div>
+  <p class="muted" id="save-eval-msg"></p>
+  <p class="muted" id="page-msg">Loading the evaluation. Large datasets can take a few seconds.</p>
+</section>
+
+<section class="stat-grid">
+  <div class="stat"><span class="stat-label">Accounts evaluated</span><span class="stat-value" id="t-accounts">-</span></div>
+  <div class="stat"><span class="stat-label">Planted suspicious</span><span class="stat-value" id="t-planted">-</span></div>
+  <div class="stat"><span class="stat-label">Flagged by detector</span><span class="stat-value" id="t-flagged">-</span></div>
+  <div class="stat"><span class="stat-label">Precision</span><span class="stat-value" id="t-precision">-</span></div>
+  <div class="stat"><span class="stat-label">Recall</span><span class="stat-value" id="t-recall">-</span></div>
+  <div class="stat"><span class="stat-label">F1 score</span><span class="stat-value" id="t-f1">-</span></div>
+  <div class="stat"><span class="stat-label">Accuracy</span><span class="stat-value" id="t-accuracy">-</span></div>
+  <div class="stat"><span class="stat-label">Recall, observable planted accounts</span><span class="stat-value" id="t-recall-obs">-</span></div>
+</section>
+
+<section class="chart-grid">
+  <div class="panel"><h2>Account confusion matrix</h2><div id="chart-confusion" class="chart"></div></div>
+  <div class="panel"><h2>Precision and recall by risk cut-off</h2><p class="muted">Each point is one cut-off from the risk score. Higher cut-offs flag fewer accounts.</p><div id="chart-pr" class="chart"></div></div>
+  <div class="panel"><h2>Risk score distribution</h2><div id="chart-hist" class="chart"></div></div>
+  <div class="panel"><h2>Recall by planted role</h2><p class="muted">Share of each planted suspicious role that was flagged. Normal roles show how many were wrongly flagged.</p><div id="chart-role" class="chart"></div></div>
+</section>
+
+<section class="panel">
+  <h2>Threshold comparison</h2>
+  <p class="muted">Changing one detector setting at a time on copies of the settings. These show trade-offs. They do not change the detector.</p>
+  <label class="inline">Sweep
+    <select id="sweep-select"></select>
+  </label>
+  <div id="chart-sweep" class="chart"></div>
+  <div class="table-wrap"><table class="data-table" id="sweep-table"></table></div>
+  <h3>Named experiments</h3>
+  <div class="table-wrap"><table class="data-table" id="experiments-table"></table></div>
+</section>
+
+<section class="panel">
+  <h2>Metrics by rule</h2>
+  <div class="table-wrap"><table class="data-table" id="rule-table"></table></div>
+  <h3>Networks</h3>
+  <div class="table-wrap"><table class="data-table" id="network-table"></table></div>
+  <h3>Planted roles</h3>
+  <div class="table-wrap"><table class="data-table" id="role-table"></table></div>
+</section>
+
+<section class="panel">
+  <h2>Errors with explanations</h2>
+  <p class="muted">False positives: flagged but not planted suspicious for that rule. False negatives: planted but not flagged. Full lists are in the CSV download.</p>
+  <div class="filter-form">
+    <label>Scope
+      <select id="err-kind"><option value="">Accounts and transactions</option><option value="account">Accounts</option><option value="transaction">Transactions</option></select>
+    </label>
+    <label>Type
+      <select id="err-type"><option value="">Both</option><option value="false_positive">False positives</option><option value="false_negative">False negatives</option></select>
+    </label>
+    <label>Rule
+      <select id="err-rule"><option value="">All</option><option value="funnel">Funnel</option><option value="pass_through">Pass-through</option><option value="circular_flow">Circular flow</option></select>
+    </label>
+    <div class="filter-actions"><button class="btn" type="button" id="err-apply">Show</button></div>
+  </div>
+  <p class="muted" id="err-count"></p>
+  <div class="table-wrap"><table class="data-table" id="errors-table"></table></div>
+  <div class="pager">
+    <button class="btn btn-small" type="button" id="err-prev">Previous</button>
+    <button class="btn btn-small" type="button" id="err-next">Next</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Limitations</h2>
+  <ul id="limitations"></ul>
+</section>
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>
+{% endblock %}

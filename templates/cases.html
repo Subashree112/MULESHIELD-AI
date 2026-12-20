@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Cases - MULESHIELD AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/graph.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/risk.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/detection.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/phase7.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cases.css') }}">
+
+<section class="hero">
+  <h1>Investigation cases</h1>
+  <p class="tagline">Open a case from a suspicious account or network, track its status, and export a report.</p>
+</section>
+
+<section class="stat-grid" aria-label="Case summary">
+  <div class="stat"><span class="stat-label">Total cases</span><span class="stat-value" id="k-total">-</span></div>
+  <div class="stat"><span class="stat-label">Open investigations</span><span class="stat-value" id="k-open">-</span><span class="stat-note">Open or under investigation</span></div>
+  <div class="stat tile-high"><span class="stat-label">Escalated</span><span class="stat-value" id="k-escalated">-</span></div>
+  <div class="stat"><span class="stat-label">Closed</span><span class="stat-value" id="k-closed">-</span></div>
+  <div class="stat tile-critical"><span class="stat-label">Critical severity (not closed)</span><span class="stat-value" id="k-critical">-</span></div>
+</section>
+
+<div class="split">
+  <section class="panel">
+    <h2>Open a case</h2>
+    <form id="create-form" class="stack-form" autocomplete="off">
+      <label>Created from
+        <select id="c-source-type">
+          <option value="account">Account</option>
+          <option value="network">Network</option>
+        </select>
+      </label>
+      <label>Account or network ID
+        <input id="c-source-id" maxlength="40" placeholder="e.g. ACC00253 or N-0001" required>
+      </label>
+      <label>Title (optional, 3 to 120 characters)
+        <input id="c-title" maxlength="120" placeholder="Leave blank for a default title">
+      </label>
+      <label>Description (optional)
+        <textarea id="c-description" maxlength="2000" rows="3"></textarea>
+      </label>
+      <label>Severity (optional, set from the data if blank)
+        <select id="c-severity">
+          <option value="">From the data</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="critical">Critical</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Create case</button>
+    </form>
+    <p id="create-msg" class="muted" aria-live="polite"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Recent activity</h2>
+    <ul class="item-list" id="activity-list"></ul>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>All cases</h2>
+  <form id="filter-form" class="filter-form" autocomplete="off">
+    <label>Status
+      <select id="f-status">
+        <option value="">All statuses</option>
+        <option value="open">Open</option>
+        <option value="under_investigation">Under investigation</option>
+        <option value="escalated">Escalated</option>
+        <option value="closed">Closed</option>
+      </select>
+    </label>
+    <label>Severity
+      <select id="f-severity">
+        <option value="">All severities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+        <option value="critical">Critical</option>
+      </select>
+    </label>
+    <label>Created from <input id="f-from" type="date"></label>
+    <label>Created to <input id="f-to" type="date"></label>
+    <label>Search
+      <input id="f-q" maxlength="80" placeholder="Case ID, title or account">
+    </label>
+    <div class="filter-actions">
+      <button class="btn" type="submit">Apply filters</button>
+      <button class="btn btn-small" type="button" id="reset-btn">Reset</button>
+    </div>
+  </form>
+  <p class="muted" id="filter-msg" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table class="data-table" id="case-table"></table>
+  </div>
+  <div class="pager">
+    <button class="btn btn-small" type="button" id="prev-btn">Previous</button>
+    <span class="muted" id="page-info"></span>
+    <button class="btn btn-small" type="button" id="next-btn">Next</button>
+  </div>
+</section>
+
+<div id="empty-box" hidden></div>
+
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cases.js') }}"></script>
+{% endblock %}

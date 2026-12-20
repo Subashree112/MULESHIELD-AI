@@ -1,0 +1,79 @@
+/* MULESHIELD AI - page components: dashboard, investigation, timeline.
+   Colours come from the tokens in style.css. */
+
+.section-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.section-head h2 { margin: 0; }
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 20px;
+  align-items: start;
+}
+.split > * { min-width: 0; }
+
+.chart-box { min-height: 260px; }
+.chart-box.short { min-height: 220px; }
+
+.empty-state {
+  padding: 26px 16px; text-align: center; color: var(--muted);
+  border: 1px dashed var(--border-strong); border-radius: var(--radius);
+}
+
+.item-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.net-item {
+  width: 100%; text-align: left; font: inherit; color: var(--text);
+  background: rgba(226, 232, 226, 0.03); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 14px; cursor: pointer;
+}
+.net-item:hover { border-color: var(--sage); }
+.net-item[aria-pressed="true"] {
+  border-color: var(--mint); background: rgba(166, 201, 165, 0.08);
+  box-shadow: 0 0 0 1px rgba(166, 201, 165, 0.25) inset;
+}
+.net-item .net-title { font-weight: 650; display: block; }
+.net-item .muted { display: block; margin-top: 4px; }
+
+.plain-list { margin: 8px 0 0; padding-left: 20px; color: var(--text-soft); }
+.plain-list li { margin: 4px 0; }
+.caveat-list { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.9rem; }
+.caveat-list li { margin: 6px 0; }
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag.tag-highlight { border-color: var(--mint); color: var(--mint); }
+
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.sub-head { margin: 18px 0 8px; font-size: 0.98rem; font-weight: 600; color: var(--text-soft); }
+
+.search-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.search-row label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.search-row input, .search-row select { min-width: 160px; }
+
+.stat-note { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+
+@media (max-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Large money figures wrap instead of spilling out of their card. */
+.stat-value { overflow-wrap: anywhere; font-size: clamp(1.15rem, 2.1vw, 1.6rem); }
+.filter-form select { min-width: 0; text-overflow: ellipsis; }
+
+/* Upgrade: clickable dashboard cards, analyst review, import messages, data-source label. */
+a.stat { display: block; text-decoration: none; color: inherit; }
+a.stat:hover, a.stat:focus-visible { border-color: var(--sage); outline: none; }
+.stat-sub { display: block; margin-top: 6px; font-size: 0.85rem; color: var(--muted); }
+.review-box { margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.review-box h3 { margin: 0 0 10px; font-size: 1rem; }
+.review-box .search-row { margin-bottom: 8px; flex-wrap: wrap; }
+.review-box .msg-ok, .review-box .msg-error { font-size: 0.9rem; }
+.data-source { margin: 0; font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
+.notice.ok { border-left-color: var(--sage); }
+.notice.error { border-left-color: #C98A7A; color: var(--text); }
+.import-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+.import-form label { display: grid; gap: 6px; font-size: 0.9rem; color: var(--muted); min-width: 0; }
+.import-form input[type=file] { color: var(--text-soft); max-width: 100%; }

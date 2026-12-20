@@ -1,0 +1,41 @@
+/* MULESHIELD AI - Detection Results page. Colours come from the palette in style.css. */
+
+.check { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--text-soft); }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.data-table th {
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  background: rgba(26, 30, 27, 0.35);
+}
+.data-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.data-table tr.clickable { cursor: pointer; }
+.data-table tr.clickable:hover td, .data-table tr.clickable:focus td { background: rgba(166, 201, 165, 0.08); }
+.data-table tr.clickable:focus { outline: none; }
+
+/* Held-back findings: a dashed row and a labelled status, not a warning colour. */
+.data-table tr.held td { color: var(--muted); }
+.data-table tr.held td:nth-child(8) { font-style: italic; }
+
+.facts { display: grid; grid-template-columns: minmax(10rem, max-content) 1fr; gap: 8px 16px; margin: 10px 0; }
+.facts dt { font-weight: 650; color: var(--muted); }
+.facts dd { margin: 0; word-break: break-word; color: var(--text); }
+
+.warning {
+  color: var(--text);
+  background: var(--panel-deep);
+  border-left: 3px solid var(--mint);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+.error-text { color: var(--text); }
+
+.config-body { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.config-body table { margin-top: 10px; }
+
+@media (max-width: 600px) {
+  .facts { grid-template-columns: 1fr; }
+}

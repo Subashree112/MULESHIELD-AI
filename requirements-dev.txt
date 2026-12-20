@@ -1,0 +1,4 @@
+# Test-only dependencies (browser tests, Phases 7-8). The app itself does not need these.
+# After installing, run once: python -m playwright install chromium  (needs internet)
+-r requirements.txt
+playwright==1.63.0

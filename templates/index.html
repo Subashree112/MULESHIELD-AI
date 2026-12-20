@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - MULESHIELD AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/graph.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/detection.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/phase7.css') }}">
+
+<section class="hero">
+  <h1>Dashboard</h1>
+  <p class="tagline">{{ tagline }}</p>
+</section>
+
+<section class="panel status-strip" aria-label="System status">
+  <dl class="status-list status-inline">
+    <dt>Database</dt><dd id="db-status">checking...</dd>
+    <dt>Schema</dt><dd id="schema-status">-</dd>
+    <dt>Overall</dt><dd id="overall-status">checking...</dd>
+    <dt>Version</dt><dd>{{ app_name }} v{{ version }}</dd>
+  </dl>
+</section>
+
+<div id="empty-box" hidden></div>
+
+<div id="dashboard-body">
+  <section class="stat-grid" aria-label="Summary cards">
+    <a class="stat" href="/dataset"><span class="stat-label">Total accounts</span><span class="stat-value" id="c-accounts">-</span></a>
+    <a class="stat" href="/timeline"><span class="stat-label">Total transactions</span><span class="stat-value" id="c-transactions">-</span></a>
+    <a class="stat" href="/risk"><span class="stat-label">Suspicious accounts</span><span class="stat-value" id="c-suspicious">-</span></a>
+    <a class="stat tile-high" href="/risk"><span class="stat-label">High-risk accounts</span><span class="stat-value" id="c-high">-</span></a>
+    <a class="stat tile-critical" href="/risk"><span class="stat-label">Critical accounts</span><span class="stat-value" id="c-critical">-</span></a>
+    <a class="stat tile-critical" href="/detection"><span class="stat-label">Critical alerts</span><span class="stat-value" id="c-critical-alerts">-</span></a>
+    <a class="stat" href="/investigation"><span class="stat-label">Suspicious networks</span><span class="stat-value" id="c-networks">-</span></a>
+    <a class="stat" href="/timeline"><span class="stat-label">Flagged transactions</span><span class="stat-value" id="c-flagged-txn">-</span></a>
+    <a class="stat" href="/timeline"><span class="stat-label">Flagged volume (INR)</span><span class="stat-value" id="c-flagged-volume">-</span></a>
+    <a class="stat" href="/cases"><span class="stat-label">Open cases</span><span class="stat-value" id="c-open-cases">-</span><span class="stat-sub">Critical: <span id="c-critical-open">-</span></span></a>
+    <a class="stat" href="/dataset"><span class="stat-label">Total volume (INR)</span><span class="stat-value" id="c-volume">-</span></a>
+  </section>
+
+  <section class="panel-grid">
+    <section class="panel">
+      <h2>Detection quality</h2>
+      <p class="muted" id="eval-note">Loading evaluation...</p>
+      <dl class="detail-list" id="eval-list">
+        <dt>Precision</dt><dd id="e-precision">-</dd>
+        <dt>Recall</dt><dd id="e-recall">-</dd>
+        <dt>F1 score</dt><dd id="e-f1">-</dd>
+        <dt>Accuracy</dt><dd id="e-accuracy">-</dd>
+      </dl>
+      <p class="muted">Precision: share of flagged accounts that were planted suspicious. Recall: share of planted suspicious accounts that were flagged. F1 combines both.</p>
+      <p><a href="/evaluation">Open the full evaluation &rarr;</a></p>
+    </section>
+
+    <section class="panel">
+      <h2>Risk distribution</h2>
+      <p class="muted">Accounts per risk level. A level is an ordering aid for review, not proof of crime.</p>
+      <div id="chart-risk" class="chart-box short"></div>
+    </section>
+  </section>
+
+  <section class="panel-grid">
+    <section class="panel">
+      <h2>Detection trend</h2>
+      <p class="muted" id="run-note">Loading...</p>
+      <div id="chart-trend" class="chart-box short"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Detected patterns</h2>
+      <div id="chart-patterns" class="chart-box short"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Quick links</h2>
+      <ul class="plain-list">
+        <li><a href="/investigation">Investigate suspicious networks and accounts</a></li>
+        <li><a href="/timeline">Read the suspicious transaction timeline</a></li>
+        <li><a href="/risk">Ranked risk list with explanations</a></li>
+        <li><a href="/graph">Explore the transaction graph</a></li>
+      </ul>
+    </section>
+  </section>
+
+  <section class="panel">
+    <h2>Bank overview</h2>
+    <div class="table-wrap">
+      <table class="data-table" id="bank-table"></table>
+    </div>
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='js/vendor/plotly.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

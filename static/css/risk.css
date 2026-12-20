@@ -1,0 +1,88 @@
+/* MULESHIELD AI - Risk Overview page.
+
+   Severity uses shape, icon and pattern as well as colour, so it stays clear without
+   bright colours. Low is an outlined mint chip. Medium is a soft grey chip. High is a
+   solid forest chip. Critical is the darkest green, with diagonal stripes and a dashed
+   border. */
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.data-table th {
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  background: rgba(26, 30, 27, 0.35);
+}
+.data-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.data-table tr.clickable { cursor: pointer; }
+.data-table tr.clickable:hover td, .data-table tr.clickable:focus td { background: rgba(166, 201, 165, 0.08); }
+.data-table tr.clickable:focus { outline: none; }
+
+/* ---------- Severity chips: icon + shape + pattern ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px 3px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.chip::before { font-size: 0.85rem; line-height: 1; }
+
+.level-low {
+  color: var(--mint);
+  background: transparent;
+  border: 1px solid var(--mint);
+}
+.level-low::before { content: "\25CB"; }          /* hollow circle */
+
+.level-medium {
+  color: var(--text);
+  background: #4a524c;
+  border: 1px solid var(--border-strong);
+}
+.level-medium::before { content: "\25D0"; }       /* half-filled circle */
+
+.level-high {
+  color: var(--text);
+  background: var(--forest);
+  border: 1px solid var(--mint);
+}
+.level-high::before { content: "\25B2"; }         /* triangle */
+
+.level-critical {
+  color: var(--text);
+  background: repeating-linear-gradient(135deg, #1f3524 0 7px, #2c4a33 7px 14px);
+  border: 2px dashed var(--mint);
+  font-weight: 800;
+}
+.level-critical::before { content: "\25A0"; }     /* solid square */
+
+/* Summary tiles on the Risk page use their own classes, so chip styles never apply to them. */
+.tile-low { border-top: 2px solid var(--mint); }
+.tile-medium { border-top: 2px solid var(--muted); }
+.tile-high { border-top: 2px solid var(--sage); }
+.tile-critical { border-top: 2px dashed var(--mint); }
+
+/* ---------- Detail panel ---------- */
+
+.score-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.score-big { font-size: 1.7rem; font-weight: 750; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.facts { display: grid; grid-template-columns: minmax(10rem, max-content) 1fr; gap: 8px 16px; margin: 10px 0; }
+.facts dt { font-weight: 650; color: var(--muted); }
+.facts dd { margin: 0; word-break: break-word; color: var(--text); }
+
+.pager { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.error-text { color: var(--text); }
+
+@media (max-width: 600px) {
+  .facts { grid-template-columns: 1fr; }
+}

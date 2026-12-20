@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Detection Results - MULESHIELD AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/detection.css') }}">
+
+<section class="hero">
+  <h1>Detection Results</h1>
+  <p class="tagline">Rules look at the money flow only: who paid whom, how much, when, and through which bank. A finding is a pattern to review. It is not a conclusion that an account is criminal.</p>
+</section>
+
+<section class="panel">
+  <h2>Filters</h2>
+  <form id="filter-form" class="filter-form" autocomplete="off">
+    <label>Bank
+      <select name="bank_id" id="f-bank"><option value="">All banks</option></select>
+    </label>
+    <label>Status
+      <select name="statuses" id="f-status">
+        <option value="completed" selected>Completed only (default)</option>
+        <option value="">All statuses</option>
+      </select>
+    </label>
+    <label>Pattern
+      <select name="pattern" id="f-pattern">
+        <option value="">All patterns</option>
+        <option value="funnel">Funnel account</option>
+        <option value="pass_through">Rapid pass-through</option>
+        <option value="circular_flow">Circular flow</option>
+      </select>
+    </label>
+    <label>Min confidence
+      <input name="min_confidence" id="f-conf" type="number" min="0" max="0.95" step="0.05" value="0">
+    </label>
+    <label class="check">
+      <input name="include_held_back" id="f-held" type="checkbox"> Show held-back findings
+    </label>
+    <div class="filter-actions">
+      <button class="btn" type="submit" id="apply-btn">Run detection</button>
+      <button class="btn btn-small" type="button" id="reset-btn">Reset</button>
+      <button class="btn btn-small" type="button" id="save-run-btn" title="Store the full-dataset results as a new detection run">Save as new run</button>
+    </div>
+  </form>
+  <p class="muted" id="filter-msg"></p>
+  <p class="muted" id="save-run-msg"></p>
+</section>
+
+<section class="stat-grid">
+  <div class="stat"><span class="stat-label">Accounts analysed</span><span class="stat-value" id="s-accounts">-</span></div>
+  <div class="stat"><span class="stat-label">Transactions analysed</span><span class="stat-value" id="s-transactions">-</span></div>
+  <div class="stat"><span class="stat-label">Findings reported</span><span class="stat-value" id="s-reported">-</span></div>
+  <div class="stat"><span class="stat-label">Held back by merchant guard</span><span class="stat-value" id="s-held">-</span></div>
+  <div class="stat"><span class="stat-label">Accounts flagged by rules</span><span class="stat-value" id="s-flagged">-</span></div>
+  <div class="stat"><span class="stat-label">Networks found</span><span class="stat-value" id="s-networks">-</span></div>
+</section>
+
+<section class="panel">
+  <h2>Findings</h2>
+  <p class="muted">Confidence measures how strongly the rule's conditions were met (0 to 0.95). It is not a probability.</p>
+  <div class="table-wrap">
+    <table class="data-table" id="findings-table"></table>
+  </div>
+</section>
+
+<section class="panel" id="detail-panel" hidden>
+  <div class="table-header">
+    <h2 id="detail-title">Finding detail</h2>
+    <button class="btn btn-small" type="button" id="detail-close">Close</button>
+  </div>
+  <div id="detail-body"></div>
+</section>
+
+<section class="panel">
+  <h2>Networks</h2>
+  <p class="muted">Findings that share accounts are grouped into one network. Networks are for review, not proof of a shared scheme.</p>
+  <div class="table-wrap">
+    <table class="data-table" id="networks-table"></table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>How the rules work</h2>
+  <div id="config-body" class="config-body"><p class="muted">Loading thresholds...</p></div>
+</section>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/detection.js') }}"></script>
+{% endblock %}

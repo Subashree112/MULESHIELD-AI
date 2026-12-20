@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Timeline - MULESHIELD AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/graph.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/risk.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/detection.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/phase7.css') }}">
+
+<section class="hero">
+  <h1>Transaction timeline</h1>
+  <p class="tagline">Suspicious transactions that the rules reported, in time order.</p>
+</section>
+
+<div id="empty-box" hidden></div>
+
+<div id="timeline-body">
+  <section class="panel">
+    <h2>Filters</h2>
+    <form id="filter-form" class="filter-form" autocomplete="off">
+      <label>Account ID
+        <input name="account_id" id="f-account" maxlength="20" placeholder="e.g. ACC00253">
+      </label>
+      <label>Network
+        <select name="network_id" id="f-network"><option value="">All networks</option></select>
+      </label>
+      <label>Pattern
+        <select name="pattern" id="f-pattern">
+          <option value="">All patterns</option>
+          <option value="pass_through">Rapid pass-through</option>
+          <option value="circular_flow">Circular flow</option>
+          <option value="funnel">Funnel</option>
+        </select>
+      </label>
+      <label>Risk at or above
+        <select name="min_risk" id="f-risk">
+          <option value="">Any risk level</option>
+          <option value="low">Low or above</option>
+          <option value="medium">Medium or above</option>
+          <option value="high">High or above</option>
+          <option value="critical">Critical only</option>
+        </select>
+      </label>
+      <label>Bank
+        <select name="bank_id" id="f-bank"><option value="">All banks</option></select>
+      </label>
+      <label>From date <input name="start_date" id="f-start" type="date"></label>
+      <label>To date <input name="end_date" id="f-end" type="date"></label>
+      <div class="filter-actions">
+        <button class="btn" type="submit">Apply filters</button>
+        <button class="btn btn-small" type="button" id="reset-btn">Reset</button>
+      </div>
+    </form>
+    <p class="muted" id="filter-msg"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>Suspicious transactions</h2>
+      <span class="muted" id="count-info"></span>
+    </div>
+    <p class="muted" id="timeline-note"></p>
+    <div class="table-wrap">
+      <table class="data-table" id="timeline-table"></table>
+    </div>
+    <div class="pager">
+      <button class="btn btn-small" type="button" id="prev-btn">Previous</button>
+      <span class="muted" id="page-info"></span>
+      <button class="btn btn-small" type="button" id="next-btn">Next</button>
+    </div>
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/timeline.js') }}"></script>
+{% endblock %}

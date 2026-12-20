@@ -1,0 +1,84 @@
+{
+  "app_version": "0.1.0",
+  "schema_version": "3",
+  "python": "3.12.3",
+  "platform": "Linux",
+  "checks": {
+    "imports": {
+      "ok": true
+    },
+    "route_registration": {
+      "ok": true,
+      "missing": [],
+      "total_rules": 57
+    },
+    "db_init": {
+      "ok": true,
+      "schema_version": "3",
+      "tables": [
+        "accounts",
+        "analyst_reviews",
+        "app_meta",
+        "banks",
+        "case_events",
+        "case_links",
+        "cases",
+        "customers",
+        "dataset_imports",
+        "detection_accounts",
+        "detection_alerts",
+        "detection_networks",
+        "detection_risk_factors",
+        "detection_runs",
+        "evaluation_labels",
+        "evaluation_runs",
+        "sqlite_sequence",
+        "transactions"
+      ]
+    },
+    "dataset_generate": {
+      "ok": true,
+      "status": 200
+    },
+    "page_render": {
+      "ok": true,
+      "status_by_page": {
+        "/": 200,
+        "/dataset": 200,
+        "/graph": 200,
+        "/detection": 200,
+        "/risk": 200,
+        "/evaluation": 200,
+        "/investigation": 200,
+        "/timeline": 200,
+        "/cases": 200
+      }
+    },
+    "case_workflow": {
+      "ok": true,
+      "steps": {
+        "create": true,
+        "status": true,
+        "note": true,
+        "evidence": true,
+        "pdf_export": true,
+        "json_export": true
+      }
+    },
+    "first_run": {
+      "ok": true,
+      "status": "seeded",
+      "stored_run_id": 1
+    },
+    "csv_import": {
+      "ok": true,
+      "transactions": 677,
+      "duplicate_refused": true
+    },
+    "security": {
+      "ok": true,
+      "unauthenticated_change_status": 403
+    }
+  },
+  "overall_ok": true
+}

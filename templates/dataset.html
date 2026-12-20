@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset - MULESHIELD AI{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Dataset</h1>
+</section>
+
+<section class="panel controls">
+  <label for="size-select">Dataset size</label>
+  <select id="size-select">
+    <option value="small">Small (about 120 accounts)</option>
+    <option value="standard" selected>Standard (about 300 accounts)</option>
+    <option value="large">Large (about 1000 accounts)</option>
+  </select>
+  <button id="generate-btn" class="btn" type="button">Generate dataset</button>
+  <span id="generate-msg" class="muted"></span>
+</section>
+
+<section class="panel" id="import-panel">
+  <h2>Import transactions</h2>
+  <form id="import-form" class="import-form">
+    <label>Transactions CSV <input type="file" id="import-tx" accept=".csv,text/csv" required></label>
+    <label>Accounts CSV (optional) <input type="file" id="import-accounts" accept=".csv,text/csv"></label>
+    <button class="btn" type="submit" id="import-btn">Import and replace active dataset</button>
+  </form>
+  <p class="muted small">
+    Required transaction columns: transaction_id, sender_account_id, receiver_account_id, sender_bank_id,
+    receiver_bank_id, amount, currency, timestamp, status, channel.
+    Optional accounts columns: account_id, bank_id, account_type (individual, business or merchant).
+    <a href="/static/sample/transactions_sample.csv" download>Download a sample file</a>.
+  </p>
+  <div id="import-result" role="status" aria-live="polite"></div>
+  <h3>Import history</h3>
+  <div class="table-wrap"><table id="import-history"></table></div>
+</section>
+
+<section class="stat-grid">
+  <div class="stat"><span class="stat-label">Accounts</span><span class="stat-value" id="stat-accounts">-</span></div>
+  <div class="stat"><span class="stat-label">Transactions</span><span class="stat-value" id="stat-transactions">-</span></div>
+  <div class="stat"><span class="stat-label">Banks</span><span class="stat-value" id="stat-banks">-</span></div>
+  <div class="stat"><span class="stat-label">Total volume</span><span class="stat-value" id="stat-volume">-</span></div>
+  <div class="stat"><span class="stat-label">Period</span><span class="stat-value small" id="stat-range">-</span></div>
+  <div class="stat"><span class="stat-label">Completed share</span><span class="stat-value" id="stat-completed">-</span></div>
+</section>
+
+<section class="panel-grid">
+  <div class="panel">
+    <h2>Bank overview</h2>
+    <div class="table-wrap"><table id="bank-table"></table></div>
+  </div>
+  <div class="panel">
+    <h2>Transaction status</h2>
+    <div class="table-wrap"><table id="status-table"></table></div>
+  </div>
+  <div class="panel">
+    <h2>Generator labels <span class="tag">evaluation only</span></h2>
+    <p class="muted">These labels record what the generator planted. The detection
+       engine must never read them. They exist only to measure accuracy.</p>
+    <div class="table-wrap"><table id="scenario-table"></table></div>
+    <p class="muted" id="label-total"></p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-header">
+    <h2>Transactions</h2>
+    <div class="pager">
+      <button class="btn btn-small" id="txn-prev" type="button">Previous</button>
+      <span id="txn-page" class="muted"></span>
+      <button class="btn btn-small" id="txn-next" type="button">Next</button>
+    </div>
+  </div>
+  <div class="filter-row">
+    <label for="txn-account">Filter by account ID (sender or receiver)</label>
+    <input id="txn-account" type="text" placeholder="e.g. ACC00001" maxlength="20">
+    <button class="btn btn-small" id="txn-apply" type="button">Apply</button>
+  </div>
+  <div class="table-wrap"><table id="txn-table"></table></div>
+</section>
+
+<section class="panel">
+  <div class="table-header">
+    <h2>Accounts</h2>
+    <div class="pager">
+      <button class="btn btn-small" id="acc-prev" type="button">Previous</button>
+      <span id="acc-page" class="muted"></span>
+      <button class="btn btn-small" id="acc-next" type="button">Next</button>
+    </div>
+  </div>
+  <div class="filter-row">
+    <label for="acc-bank">Filter by bank</label>
+    <select id="acc-bank"><option value="">All banks</option></select>
+  </div>
+  <div class="table-wrap"><table id="acc-table"></table></div>
+</section>
+
+<section class="panel">
+  <h2>Export CSV</h2>
+  <p class="muted">Downloads the full table. Labels are included only in the evaluation export.</p>
+  <div class="export-links">
+    {% for table in export_tables %}
+      <a class="btn btn-small" href="/api/dataset/export/{{ table }}">{{ table }}.csv</a>
+    {% endfor %}
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/dataset.js') }}"></script>
+<script src="{{ url_for('static', filename='js/import.js') }}"></script>
+{% endblock %}

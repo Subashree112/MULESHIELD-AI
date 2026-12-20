@@ -1,0 +1,11 @@
+# MULESHIELD AI - Python dependencies (all free, all installed offline after setup)
+# Web server
+Flask==3.0.3
+# Graph and data libraries (used from Phase 2 onwards)
+networkx==3.3
+pandas==2.2.2
+numpy==1.26.4
+# Phase 8: PDF investigation reports (pure Python, works offline after install)
+reportlab==4.2.5
+# Testing
+pytest==8.3.2

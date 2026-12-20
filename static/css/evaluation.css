@@ -1,0 +1,30 @@
+/* MULESHIELD AI - Evaluation dashboard. Colours come from the palette in style.css. */
+
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+/* The two cards are told apart by label and a left edge in the palette, not by colour. */
+.truth-card { border-left: 3px solid var(--mint); }
+.output-card { border-left: 3px dashed var(--sage); }
+
+.download-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.chart-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.chart { width: 100%; min-height: 280px; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.data-table th, .data-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.data-table th {
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  background: rgba(26, 30, 27, 0.35);
+}
+.data-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.inline { display: inline-flex; gap: 10px; align-items: center; margin: 10px 0; color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+.pager { display: flex; gap: 12px; margin-top: 12px; }
+code { font-size: 0.9em; }
+
+@media (max-width: 900px) {
+  .two-col, .chart-grid { grid-template-columns: minmax(0, 1fr); }
+}

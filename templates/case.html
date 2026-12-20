@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Case {{ case_id }} - MULESHIELD AI{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/graph.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/risk.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/detection.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/phase7.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cases.css') }}">
+
+<section class="hero">
+  <p class="muted"><a href="/cases">&larr; All cases</a></p>
+  <h1 id="case-title">Case {{ case_id }}</h1>
+  <p class="tagline" id="case-id-line">{{ case_id }}</p>
+</section>
+
+<div id="empty-box" hidden></div>
+
+<div id="case-body" hidden>
+  <div class="split">
+    <section class="panel">
+      <h2>Case</h2>
+      <dl class="detail-list" id="case-facts"></dl>
+      <div class="action-row" id="status-actions"></div>
+      <p class="muted" id="status-msg" aria-live="polite"></p>
+      <div class="action-row">
+        <a class="btn btn-small" id="report-pdf" href="#">Download PDF report</a>
+        <a class="btn btn-small btn-ghost" id="report-json" href="#">Download JSON report</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Edit details</h2>
+      <form id="edit-form" class="stack-form" autocomplete="off">
+        <label>Title
+          <input id="e-title" maxlength="120" required>
+        </label>
+        <label>Description
+          <textarea id="e-description" maxlength="2000" rows="3"></textarea>
+        </label>
+        <label>Severity
+          <select id="e-severity">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </label>
+        <button class="btn btn-small" type="submit">Save changes</button>
+      </form>
+      <p class="muted" id="edit-msg" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Risk at the time the case was opened</h2>
+    <div id="risk-box"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Linked accounts</h2>
+    <div class="table-wrap"><table class="data-table" id="accounts-table"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Evidence</h2>
+    <form id="evidence-form" class="search-row" autocomplete="off">
+      <label>Type
+        <select id="v-type">
+          <option value="finding">Finding</option>
+          <option value="transaction">Transaction</option>
+          <option value="account">Account</option>
+          <option value="network">Network</option>
+        </select>
+      </label>
+      <label>ID
+        <input id="v-ref" maxlength="40" placeholder="e.g. F-0023 or TXN00000052" required>
+      </label>
+      <button class="btn btn-small" type="submit">Attach evidence</button>
+    </form>
+    <p class="muted" id="evidence-msg" aria-live="polite"></p>
+    <div class="table-wrap"><table class="data-table case-table" id="evidence-table"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Transaction timeline</h2>
+    <div class="table-wrap"><table class="data-table" id="timeline-table"></table></div>
+  </section>
+
+  <div class="split">
+    <section class="panel">
+      <h2>Investigator notes</h2>
+      <form id="note-form" class="stack-form" autocomplete="off">
+        <label>Add a note (1 to 1000 characters)
+          <textarea id="n-text" maxlength="1000" rows="3" required></textarea>
+        </label>
+        <button class="btn btn-small" type="submit">Add note</button>
+      </form>
+      <p class="muted" id="note-msg" aria-live="polite"></p>
+      <ul class="note-list" id="note-list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Activity log</h2>
+      <div class="table-wrap"><table class="data-table" id="activity-table"></table></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Limitations</h2>
+    <ul class="caveat-list" id="caveat-list"></ul>
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/case.js') }}" data-case-id="{{ case_id }}"></script>
+{% endblock %}
